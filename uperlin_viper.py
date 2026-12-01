@@ -79,7 +79,7 @@ def _grad1_8(h: int, x: int) -> int:
         if ((h ^ (h >> 1)) & 1):
             half = (x + 1) >> 1
             return -half if (h & 1) else half
-        return _wrap8(-x) if (h & 1) else x
+        return int(_wrap8(-x) if (h & 1) else x)
     gu = 1 if (h & 4) else x
     gv = x if (h & 4) else 1
     if h & 1:
