@@ -30,12 +30,17 @@ _PERM = bytes([
 # ============================================================
 
 @micropython.viper
-def _wrap8(v: int) -> int:
+def _wrap8_base(v: int) -> int:
     """Приведение к знаковому 8-битному целому."""
     v = v & 0xFF
     if v >= 128:
         v = v - 256
     return v
+
+
+@micropython.viper
+def _wrap8(v: int) -> int:
+    return ((v + 128) & 0xFF) - 128
 
 
 @micropython.viper
