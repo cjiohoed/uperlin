@@ -73,7 +73,7 @@ def _lerp8_old(a: int, b: int, frac: int) -> int:
 
 @micropython.viper
 def _lerp8(a: int, b: int, frac: int) -> int:
-    """Линейная интерполяция по 8-битным значениям (явный каст _wrap8 к int)."""
+    """Линейная интерполяция по 8-битным значениям."""
     frac = frac & 0xFF
     if b > a:
         d = (b - a) & 0xFF
@@ -81,7 +81,7 @@ def _lerp8(a: int, b: int, frac: int) -> int:
     else:
         d = (a - b) & 0xFF
         r = a - ((d * (frac + 1)) >> 8)
-    return int(_wrap8(r))
+    return ((r + 128) & 0xFF) - 128
 
 
 @micropython.viper
