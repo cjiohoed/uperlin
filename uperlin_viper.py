@@ -40,7 +40,7 @@ def _wrap8(v: int) -> int:
 
 @micropython.viper
 def _wrap8(v: int) -> int:
-    return ((v + 128) & 0xFF) - 128
+    return int(((v + 128) & 0xFF) - 128)
 
 
 @micropython.viper
