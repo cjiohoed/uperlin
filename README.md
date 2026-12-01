@@ -350,7 +350,7 @@ Workflow `.github/workflows/test.yml` запускается на каждый `
 ### Что делает
 
 1. **Checkout** — клонирует репозиторий
-2. **Setup Python 3.12** — ставит интерпретатор
+2. **Setup Python 3.15** — ставит интерпретатор
 3. **Test uperlin8 (algorithm)** — `python test_uperlin.py`
 4. **Test palettes** — `python test_palettes.py`
 5. **Test effects** — `python test_effects.py`
@@ -548,7 +548,7 @@ random.seed(42)
 
 ### Тесты падают в CI, но проходят локально
 
-Проверьте версию Python. В CI используется 3.12. Если локально у вас другая — возможно расхождение в `sys.implementation.name` или поведении `bytearray`.
+Проверьте версию Python. В CI используется 3.15. Если локально у вас другая — возможно расхождение в `sys.implementation.name` или поведении `bytearray`.
 
 ### `test_integration.py` падает на какой-то комбинации
 
