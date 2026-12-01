@@ -88,7 +88,7 @@ def _grad1_8(h: int, x: int) -> int:
         gv = _wrap8(-gv)
     gh = gu >> 1
     ghh = gv >> 1
-    return _wrap8(gh + ghh + (gu - (gh << 1)))
+    return int(_wrap8(gh + ghh + (gu - (gh << 1))))
 
 
 @micropython.viper
@@ -106,7 +106,7 @@ def _grad2_8(h: int, x: int, y: int) -> int:
         gv = _wrap8(-gv)
     gh = gu >> 1
     ghh = gv >> 1
-    return _wrap8(gh + ghh + (gu - (gh << 1)))
+    return int(_wrap8(gh + ghh + (gu - (gh << 1))))
 
 
 @micropython.viper
