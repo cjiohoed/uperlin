@@ -30,7 +30,7 @@ _PERM = bytes([
 # ============================================================
 
 @micropython.viper
-def _wrap8_base(v: int) -> int:
+def _wrap8(v: int) -> int:
     """Приведение к знаковому 8-битному целому."""
     v = v & 0xFF
     if v >= 128:
@@ -39,7 +39,7 @@ def _wrap8_base(v: int) -> int:
 
 
 @micropython.viper
-def _wrap8(v: int) -> int:
+def _wrap8_new(v: int) -> int:
     return ((v + 128) & 0xFF) - 128
 
 
@@ -59,7 +59,7 @@ def _ease8(v: int) -> int:
 
 
 @micropython.viper
-def _lerp8(a: int, b: int, frac: int) -> int:
+def _lerp8_old(a: int, b: int, frac: int) -> int:
     """Линейная интерполяция по 8-битным значениям."""
     frac = frac & 0xFF
     if b > a:
@@ -69,6 +69,19 @@ def _lerp8(a: int, b: int, frac: int) -> int:
         d = (a - b) & 0xFF
         r = a - ((d * (frac + 1)) >> 8)
     return _wrap8(r)
+
+
+@micropython.viper
+def _lerp8(a: int, b: int, frac: int) -> int:
+    """Линейная интерполяция по 8-битным значениям (явный каст _wrap8 к int)."""
+    frac = frac & 0xFF
+    if b > a:
+        d = (b - a) & 0xFF
+        r = a + ((d * (frac + 1)) >> 8)
+    else:
+        d = (a - b) & 0xFF
+        r = a - ((d * (frac + 1)) >> 8)
+    return int(_wrap8(r))
 
 
 @micropython.viper
