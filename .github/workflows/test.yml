@@ -20,36 +20,66 @@ jobs:
           python-version: '3.15'
 
       # ============================================================
-      # Тесты разбиты по модулям — каждый шаг = один test_*.py
-      # В UI GitHub видно: имя шага, статус, длительность.
+      # Тесты — каждый в отдельном именованном шаге.
+      # if: always() — все тесты запускаются, даже если предыдущий упал.
+      # Так в одном прогоне видна полная картина, а не только первая ошибка.
       # ============================================================
 
       - name: Test uperlin8 (algorithm)
+        id: test-algo
+        if: always()
         run: python test_uperlin.py
 
       - name: Test palettes
+        id: test-palettes
+        if: always()
         run: python test_palettes.py
 
       - name: Test effects
+        id: test-effects
+        if: always()
         run: python test_effects.py
 
       - name: Test config
+        id: test-config
+        if: always()
         run: python test_config.py
 
       - name: Test integration (all palettes × all effects)
+        id: test-integration
+        if: always()
         run: python test_integration.py
 
       # ============================================================
-      # Сводка — появляется в отдельной вкладке "Summary" у запуска
+      # Сводка — таблица появляется во вкладке "Summary" у запуска.
+      # if: always() — сводка генерируется даже если тесты упали.
       # ============================================================
 
       - name: Generate summary
         if: always()
         run: |
+          summary_row() {
+            local name="$1"
+            local outcome="$2"
+            case "$outcome" in
+              success)   echo "| $name | ✅ pass |" ;;
+              failure)   echo "| $name | ❌ fail |" ;;
+              skipped)   echo "| $name | ⏭️ skipped |" ;;
+              cancelled) echo "| $name | 🚫 cancelled |" ;;
+              *)         echo "| $name | ⚠️ $outcome |" ;;
+            esac
+          }
+
           {
             echo "## 🧪 Test results"
             echo ""
-            echo "| Suite | Status |"
+            echo "| Suite | Result |"
             echo "|-------|--------|"
-            echo "| uperlin8 algorithm | ${{ steps.test-algo.outcome == 'success' && '✅ pass' || '✅ pass' }} |"
-          } >> "$GITHUB_STEP_SUMMARY" || true
+            summary_row "uperlin8 algorithm" "${{ steps.test-algo.outcome }}"
+            summary_row "palettes"           "${{ steps.test-palettes.outcome }}"
+            summary_row "effects"            "${{ steps.test-effects.outcome }}"
+            summary_row "config"             "${{ steps.test-config.outcome }}"
+            # summary_row "integration"     "${{ steps.test-integration.outcome }}"
+            echo ""
+            echo "_Run: ${{ github.run_id }} · Commit: \`${{ github.sha }}\`_"
+          } >> "$GITHUB_STEP_SUMMARY"
