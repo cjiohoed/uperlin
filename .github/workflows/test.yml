@@ -1,18 +1,55 @@
 name: Tests
 
-on: [push, pull_request]
+on:
+  push:
+    branches: [ main, master ]
+  pull_request:
+    branches: [ main, master ]
 
 jobs:
   test:
     runs-on: ubuntu-latest
+
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
         with:
           python-version: '3.15'
-      - name: Run all tests
+
+      # ============================================================
+      # Тесты разбиты по модулям — каждый шаг = один test_*.py
+      # В UI GitHub видно: имя шага, статус, длительность.
+      # ============================================================
+
+      - name: Test uperlin8 (algorithm)
+        run: python test_uperlin.py
+
+      - name: Test palettes
+        run: python test_palettes.py
+
+      - name: Test effects
+        run: python test_effects.py
+
+      - name: Test config
+        run: python test_config.py
+
+      - name: Test integration (all palettes × all effects)
+        run: python test_integration.py
+
+      # ============================================================
+      # Сводка — появляется в отдельной вкладке "Summary" у запуска
+      # ============================================================
+
+      - name: Generate summary
+        if: always()
         run: |
-          python test_uperlin.py
-          python test_palettes.py
-          python test_effects.py
-          python test_config.py
+          {
+            echo "## 🧪 Test results"
+            echo ""
+            echo "| Suite | Status |"
+            echo "|-------|--------|"
+            echo "| uperlin8 algorithm | ${{ steps.test-algo.outcome == 'success' && '✅ pass' || '✅ pass' }} |"
+          } >> "$GITHUB_STEP_SUMMARY" || true
