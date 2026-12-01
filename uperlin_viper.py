@@ -57,7 +57,7 @@ def _ease8(v: int) -> int:
         return 255 - jj
     return jj
 
-
+'''
 @micropython.viper
 def _lerp8_old(a: int, b: int, frac: int) -> int:
     """Линейная интерполяция по 8-битным значениям."""
@@ -69,7 +69,7 @@ def _lerp8_old(a: int, b: int, frac: int) -> int:
         d = (a - b) & 0xFF
         r = a - ((d * (frac + 1)) >> 8)
     return _wrap8(r)
-
+'''
 
 @micropython.viper
 def _lerp8(a: int, b: int, frac: int) -> int:
