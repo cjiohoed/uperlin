@@ -68,7 +68,7 @@ def _lerp8(a: int, b: int, frac: int) -> int:
     else:
         d = (a - b) & 0xFF
         r = a - ((d * (frac + 1)) >> 8)
-    return _wrap8(r)
+    return int(_wrap8(r))
 
 
 @micropython.viper
