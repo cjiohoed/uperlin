@@ -1,0 +1,74 @@
+name: Tests
+
+on:
+  push:
+    branches: [ main, master ]
+  pull_request:
+    branches: [ main, master ]
+
+jobs:
+  # ============================================================
+  # 1. Быстрая проверка логики в CPython (шим уже в тестах)
+  # ============================================================
+  test-cpython:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.15'
+
+      - name: Run tests (CPython + shim)
+        run: |
+          python test_uperlin.py
+
+  # ============================================================
+  # 2. Проверка в реальном MicroPython (Unix port)
+  # ============================================================
+  test-micropython:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Install MicroPython (Unix port)
+        uses: BrianPugh/install-micropython@v3
+        with:
+          reference: v1.23.0   # можно заменить на нужную версию
+
+      - name: Verify syntax and basic import
+        run: |
+          # Убеждаемся, что все модули импортируются без синтаксических ошибок
+          micropython -c "import uperlin_viper; import palette; import effects; import config; print('imports OK')"
+
+      - name: Run tests (MicroPython Unix port)
+        run: |
+          # Unix-порт может не поддерживать Viper-компиляцию,
+          # но логика (через интерпретацию) должна работать.
+          micropython test_uperlin.py
+
+  # ============================================================
+  # 3. Сборка mpy-cross (опционально, на будущее)
+  # ============================================================
+  build-mpy-cross:
+    runs-on: ubuntu-latest
+    needs: [test-cpython]   # запускаем только если базовые тесты прошли
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Install MicroPython (includes mpy-cross)
+        uses: BrianPugh/install-micropython@v3
+        with:
+          reference: v1.23.0
+
+      - name: Compile all .py to .mpy (sanity check)
+        run: |
+          mkdir -p mpy_out
+          for f in uperlin_viper.py palette.py effects.py config.py app.py; do
+            mpy-cross -o "mpy_out/${f%.py}.mpy" "$f"
+          done
+          echo "mpy-cross compilation OK"
