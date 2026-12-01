@@ -28,7 +28,7 @@ _PERM = bytes([
 # ============================================================
 # Вспомогательные Viper-функции (все — нативные)
 # ============================================================
-'''
+
 @micropython.viper
 def _wrap8(v: int) -> int:
     """Приведение к знаковому 8-битному целому."""
@@ -36,11 +36,6 @@ def _wrap8(v: int) -> int:
     if v >= 128:
         v = v - 256
     return v
-'''
-
-@micropython.viper
-def _wrap8(v: int) -> int:
-    return int(((v + 128) & 0xFF) - 128)
 
 
 @micropython.viper
@@ -68,7 +63,7 @@ def _lerp8(a: int, b: int, frac: int) -> int:
     else:
         d = (a - b) & 0xFF
         r = a - ((d * (frac + 1)) >> 8)
-    return int(_wrap8(r))
+    return _wrap8(r)
 
 
 @micropython.viper
@@ -79,7 +74,7 @@ def _grad1_8(h: int, x: int) -> int:
         if ((h ^ (h >> 1)) & 1):
             half = (x + 1) >> 1
             return -half if (h & 1) else half
-        return int(_wrap8(-x) if (h & 1) else x)
+        return _wrap8(-x) if (h & 1) else x
     gu = 1 if (h & 4) else x
     gv = x if (h & 4) else 1
     if h & 1:
@@ -88,7 +83,7 @@ def _grad1_8(h: int, x: int) -> int:
         gv = _wrap8(-gv)
     gh = gu >> 1
     ghh = gv >> 1
-    return int(_wrap8(gh + ghh + (gu - (gh << 1))))
+    return _wrap8(gh + ghh + (gu - (gh << 1)))
 
 
 @micropython.viper
@@ -106,7 +101,7 @@ def _grad2_8(h: int, x: int, y: int) -> int:
         gv = _wrap8(-gv)
     gh = gu >> 1
     ghh = gv >> 1
-    return int(_wrap8(gh + ghh + (gu - (gh << 1))))
+    return _wrap8(gh + ghh + (gu - (gh << 1)))
 
 
 @micropython.viper
