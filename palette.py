@@ -158,7 +158,11 @@ def _build_ocean_palette():
             r, g, b = 0, 32 + t * 3, 255
         elif v < 192:
             t = v - 128
-            r, g, b = t * 4, 224 + t, 255
+            r = t * 4
+            g = 224 + t
+            if g > 255:
+                g = 255
+            b = 255
         else:
             r = g = b = 255
         pal[v*3], pal[v*3+1], pal[v*3+2] = r, g, b
@@ -176,7 +180,11 @@ def _build_gold_palette():
             r, g, b = 192 + t, 64 + t * 2, 0
         elif v < 200:
             t = v - 128
-            r, g, b = 255, 192 + t, t * 2
+            r = 255
+            g = 192 + t
+            if g > 255:
+                g = 255
+            b = t * 2
         else:
             r = g = b = 255
         pal[v*3], pal[v*3+1], pal[v*3+2] = r, g, b
