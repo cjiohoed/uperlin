@@ -50,6 +50,11 @@ jobs:
         if: always()
         run: python test_integration.py
 
+      - name: Test envelope
+        id: test-envelope
+        if: always()
+        run: python test_envelope.py
+
       # ============================================================
       # Сводка — таблица появляется во вкладке "Summary" у запуска.
       # if: always() — сводка генерируется даже если тесты упали.
@@ -79,7 +84,8 @@ jobs:
             summary_row "palettes"           "${{ steps.test-palettes.outcome }}"
             summary_row "effects"            "${{ steps.test-effects.outcome }}"
             summary_row "config"             "${{ steps.test-config.outcome }}"
-            summary_row "integration"     "${{ steps.test-integration.outcome }}"
+            summary_row "integration"        "${{ steps.test-integration.outcome }}"
+            summary_row "envelope"           "${{ steps.test-envelope.outcome }}"
             echo ""
             echo "_Run: ${{ github.run_id }} · Commit: \`${{ github.sha }}\`_"
           } >> "$GITHUB_STEP_SUMMARY"

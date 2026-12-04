@@ -4,6 +4,19 @@ import neopixel
 
 from config import *
 
+import envelope
+
+# Собрать огибающую один раз при старте
+_envelope = None
+if ENVELOPE_SHAPE is not None:
+    _envelope = envelope.build(
+        ENVELOPE_SHAPE, NUM_LEDS,
+        center=ENVELOPE_CENTER,
+        sigma_ratio=ENVELOPE_SIGMA,
+        floor=ENVELOPE_FLOOR,
+        centers=ENVELOPE_CENTERS,
+    )
+
 strip = neopixel.NeoPixel(Pin(DATA_PIN), NUM_LEDS)
 strip.brightness = BRIGHTNESS
 
@@ -41,6 +54,10 @@ def main():
     while True:
         t_start = time.ticks_us()
         EFFECT(buf, PAL, NUM_LEDS, X_SCALE, t, _ORDER)
+
+        if _envelope is not None:
+            envelope.apply(buf, _envelope, NUM_LEDS)
+
         strip.write()
         t_frame = time.ticks_diff(time.ticks_us(), t_start)
 
