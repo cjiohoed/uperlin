@@ -5,8 +5,8 @@
 # прототипировать и отлаживать без перепрошивки.
 #
 # Запуск на ESP32:
-#   >>> import test_uperlin
-#   (или: mpremote exec "import test_uperlin")
+#   $ mpremote run test_uperlin.py
+#   (или в REPL: import test_uperlin; test_uperlin.run_all())
 #
 # Запуск на CPython:
 #   $ python test_uperlin.py

@@ -1,5 +1,6 @@
 import _mp_compat  # noqa: F401
 import envelope
+import _test_runner
 
 
 def test_length_and_type():
@@ -18,8 +19,11 @@ def test_range():
 
 def test_peak_at_center():
     env = envelope.build('quadratic', 150, center=0.5)
-    peak = max(range(len(env)), key=lambda i: env[i])
-    assert abs(peak - 75) <= 2, f"peak at {peak}, expected ~75"
+    peak = max(env)
+    peak_idx = [i for i, v in enumerate(env) if v == peak]
+    center = (peak_idx[0] + peak_idx[-1]) / 2.0
+    assert abs(center - 75) <= 2, \
+        f"peak plateau at {peak_idx[0]}..{peak_idx[-1]}"
 
 
 def test_edges_darker():
@@ -63,3 +67,8 @@ def test_apply_zero_black():
     buf = bytearray([255] * 30)
     envelope.apply(buf, env, 10)
     assert all(v == 0 for v in buf), "LEDs not black when env=0"
+
+
+if __name__ == "__main__":
+    if not _test_runner.run_all(globals(), "Тесты огибающих"):
+        raise SystemExit(1)

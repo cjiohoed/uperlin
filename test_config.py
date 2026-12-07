@@ -3,6 +3,7 @@ import _mp_compat   # noqa: F401 — шим для CPython, должен быт�
 import config
 import palette
 import effects
+import _test_runner
 
 def test_effect_callable():
     assert callable(config.EFFECT), "config.EFFECT не функция"
@@ -33,3 +34,8 @@ def test_effect_is_from_effects_module():
         for name in dir(effects)
         if name.startswith('fill_')
     ], f"EFFECT = {config.EFFECT.__name__} не из effects.py"
+
+
+if __name__ == "__main__":
+    if not _test_runner.run_all(globals(), "Тесты конфига"):
+        raise SystemExit(1)

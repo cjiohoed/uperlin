@@ -254,6 +254,9 @@ def _build_neon_palette():
         elif v < 160:
             t = v - 96
             r, g, b = 255, t * 2, 255 - t * 2
+        elif v < 224:
+            t = v - 160
+            r, g, b = 255, 128 + t * 2, 127 + t * 2
         else:
             r = g = b = 255
         pal[v*3], pal[v*3+1], pal[v*3+2] = r, g, b

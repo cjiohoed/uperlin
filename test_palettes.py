@@ -1,5 +1,6 @@
 # test_palettes.py
 import palette
+import _test_runner
 
 ALL = {
     'FIRE': palette.FIRE,
@@ -65,3 +66,8 @@ def test_palette_no_gaps():
         # Последнее значение должно быть светлым
         last = pal[255 * 3] + pal[255 * 3 + 1] + pal[255 * 3 + 2]
         assert last > 300, f"{name}: v=255 слишком тёмный ({last})"
+
+
+if __name__ == "__main__":
+    if not _test_runner.run_all(globals(), "Тесты палитр"):
+        raise SystemExit(1)

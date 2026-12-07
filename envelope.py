@@ -36,7 +36,7 @@ def _build_quadratic(n, center, floor):
     factor(i) = 1 - (d / d_max)^2, где d — расстояние от центра.
     """
     env = bytearray(n)
-    c = int(center * (n - 1)) * 256
+    c = int(center * (n - 1) * 256)
     max_d = max(c, (n - 1) * 256 - c)
     if max_d == 0:
         return bytes([255]) * n

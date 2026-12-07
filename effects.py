@@ -20,7 +20,7 @@ import random
 
 def fill_flame(buf, pal, n, xs, t, o):
     """Классическое пламя: позиция × время."""
-    o0, o1, o2 = o
+    o0, o1, o2 = o[:3]
     for i in range(n):
         v = uperlin8(i * xs, t)
         idx = v * 3
@@ -32,7 +32,7 @@ def fill_flame(buf, pal, n, xs, t, o):
 
 def fill_flame_octaves(buf, pal, n, xs, t, o):
     """Пламя с двумя октавами — больше деталей и «рваности»."""
-    o0, o1, o2 = o
+    o0, o1, o2 = o[:3]
     for i in range(n):
         v1 = uperlin8(i * xs, t)
         v2 = uperlin8(i * xs * 2 + 1000, t * 2)
@@ -46,7 +46,7 @@ def fill_flame_octaves(buf, pal, n, xs, t, o):
 
 def fill_flame_wind(buf, pal, n, xs, t, o):
     """Пламя качается на «ветру» — координата сдвигается медленным шумом."""
-    o0, o1, o2 = o
+    o0, o1, o2 = o[:3]
     wind = uperlin8(0, t // 4)
     shift = (wind - 128) * xs * 8
     for i in range(n):
@@ -75,7 +75,7 @@ def fill_twinkle(buf, pal, n, xs, t, o):
 
 def fill_comet(buf, pal, n, xs, t, o):
     """Комета с шумовым хвостом."""
-    o0, o1, o2 = o
+    o0, o1, o2 = o[:3]
     head = (t * 4) % (n * 2) - n // 2
     tail = 20
     for i in range(n):
@@ -96,7 +96,7 @@ def fill_comet(buf, pal, n, xs, t, o):
 
 def fill_rainbow_flow(buf, pal, n, xs, t, o):
     """Радуга течёт по ленте. Использовать с палитрой RAINBOW!"""
-    o0, o1, o2 = o
+    o0, o1, o2 = o[:3]
     for i in range(n):
         v = (i * 4 + t * 5) & 0xFF
         idx = v * 3
@@ -112,7 +112,7 @@ def fill_rainbow_flow(buf, pal, n, xs, t, o):
 
 def fill_aurora(buf, pal, n, xs, t, o):
     """Северное сияние: две медленные волны накладываются."""
-    o0, o1, o2 = o
+    o0, o1, o2 = o[:3]
     for i in range(n):
         a = uperlin8(i * xs // 3, t // 6)
         b = uperlin8(i * xs // 2, t // 4 + 500)
@@ -126,7 +126,7 @@ def fill_aurora(buf, pal, n, xs, t, o):
 
 def fill_pulse(buf, pal, n, xs, t, o):
     """Вся лента дышит синхронно."""
-    o0, o1, o2 = o
+    o0, o1, o2 = o[:3]
     v_base = uperlin8(0, t * 2)
     for i in range(n):
         v = uperlin8(i * xs * 2, t * 2)
@@ -144,7 +144,7 @@ def fill_pulse(buf, pal, n, xs, t, o):
 
 def fill_lightning(buf, pal, n, xs, t, o):
     """Молнии: редкие яркие вспышки на тёмном фоне."""
-    o0, o1, o2 = o
+    o0, o1, o2 = o[:3]
     for i in range(n):
         pos = i * 3
         buf[pos + o0] = 0
@@ -166,7 +166,7 @@ def fill_lightning(buf, pal, n, xs, t, o):
 
 def fill_fireflies(buf, pal, n, xs, t, o):
     """Светлячки: разбросанные точки с разными ритмами."""
-    o0, o1, o2 = o
+    o0, o1, o2 = o[:3]
     for i in range(n):
         v = uperlin8(i * 127, t // 3)
         pos = i * 3
