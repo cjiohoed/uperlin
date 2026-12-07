@@ -38,8 +38,9 @@
 - **MicroPython** для ESP32, версия **1.20+** (нужна поддержка `@micropython.viper` и атрибут `neopixel.buf`)
   - Скачать: https://micropython.org/download/ESP32_GENERIC/
 - Библиотека `neopixel` (входит в стандартную прошивку MicroPython)
-- **Никаких сторонних зависимостей** — всё работает на чистом MicroPython
+- **Никаких сторонних зависимостей на плате** — всё работает на чистом MicroPython
 - **Для тестов на CPython**: Python 3.12+
+- **Для деплоя с ПК**: `mpremote` (ставится из `requirements-dev.txt`)
 
 ---
 
@@ -64,12 +65,40 @@ pip install mpremote
 mpremote cp uperlin_viper.py :
 mpremote cp palette.py :
 mpremote cp effects.py :
+mpremote cp envelope.py :
 mpremote cp config.py :
 mpremote cp app.py :
 mpremote cp main.py :
 ```
 
-Или вручную — через Thonny, VSCode с Pymakr, или любой другой инструмент для работы с файловой системой MicroPython.
+Или одной командой — см. раздел [«Деплой одной командой»](#-деплой-одной-командой). Вручную можно через Thonny, VSCode с Pymakr или любой другой инструмент для работы с файловой системой MicroPython.
+
+---
+
+## 🚀 Деплой одной командой
+
+`deploy.py` собирает (опционально) и загружает проект через `mpremote`.
+
+```bash
+python -m pip install -r requirements-dev.txt
+python deploy.py --port COM5
+```
+
+Без `--port` скрипт попробует определить порт сам через `mpremote connect list`; если портов несколько — попросит указать явно.
+
+| Флаг | Что делает |
+| :--- | :--- |
+| `--list-ports` | Показать доступные порты и выйти |
+| `--dry-run` | Показать команды, ничего не загружая |
+| `--mpy [FILES...]` | Собрать `palette.py`/`effects.py`/`envelope.py` в `.mpy`; без списка — все три |
+| `--keep-config` | Не загружать `config.py` (сохранить настройки, уже записанные на плате) |
+| `--no-clean` | Не удалять парные `.py`/`.mpy` перед загрузкой |
+| `--no-verify` | Не проверять импорт `app` после загрузки |
+| `--no-reset` | Не сбрасывать плату после загрузки |
+
+По умолчанию всё загружается как `.py`. `uperlin_viper.py`, `config.py`, `app.py` и `main.py` всегда остаются `.py`: Viper-код компилируется на устройстве, `config.py` должен редактироваться, а `main.py` — точка входа MicroPython. `.mpy` имеет смысл только для чистых модулей и требует совпадения версии `mpy-cross` с прошивкой; при ошибке импорта повторите без `--mpy`.
+
+Перед перезаписью `config.py` сохраняется в `build/backup/config.py`.
 
 ---
 
@@ -499,6 +528,8 @@ perlin-flame/
 ├── config.py               # Выбор эффекта, LED, тайминги, яркость
 ├── app.py                  # Инициализация ленты + главный цикл + бенчмарк
 ├── main.py                 # Точка входа (benchmark + main)
+├── deploy.py               # Сборка/загрузка на ESP32 через mpremote
+├── requirements-dev.txt    # mpremote, опционально mpy-cross
 │
 ├── test_uperlin.py         # Тесты алгоритма
 ├── test_palettes.py        # Тесты палитр
@@ -525,6 +556,7 @@ perlin-flame/
 - **`config.py`** — единственное место, где выбирается конкретный эффект + палитра и задаются железные параметры.
 - **`app.py`** — инициализация `neopixel`, главный цикл, бенчмарк. Знает о железе.
 - **`main.py`** — 7 строк, просто вызывает `benchmark()` и `main()`.
+- **`deploy.py`** — сборка/загрузка через `mpremote`; в прошивку не входит.
 - **`_test_runner.py`** — общий запуск тестов в pytest-стиле; в прошивку не входит.
 
 ---
